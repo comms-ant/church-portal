@@ -1,7 +1,15 @@
 # A New Thing London · Portal
 
-A multi-page portal for the church team and family. It has a directory, Rise & Shine prayer,
-guides, serve teams, 1:1 bookings and safeguarding, styled to match the new2faith page.
+A portal for the church team and family: directory, Rise & Shine prayer, guides, serve teams,
+1:1 bookings and safeguarding. It comes in two versions that share the same words and look:
+
+- **Multi-page portal** (the main folder): one page per section.
+- **One-page site** (`one-page/`): everything on a single scrolling page, kept minimal.
+
+The layout is inspired by creativeedge.live: bold capital headings, square corners and thin lines.
+The colours are the church palette. **Energy** (purple `#AC41CB`) and **Atlantic** (navy `#344492`) lead,
+with **Teal** `#7BCDDF`, **Mist** `#CEE3F7` and **Frost** `#ADB9C7` as supporting colours.
+It uses the computer's built-in Helvetica/Arial, so no web fonts load.
 
 Plain HTML, CSS and JavaScript. There's no build step, so the folder can be uploaded to GitHub Pages as it is.
 
@@ -13,8 +21,9 @@ guides.html           Handbooks and how-tos (searchable, fold-out)
 serve.html            Serve teams + sign-up
 book.html             Book a 1:1
 safeguarding.html     Report a concern, policy, leads, DBS, helplines
-content.js            ← ALL the words and links. This is the file you edit.
-styles.css            The look (colours, fonts, layout)
+one-page/index.html   The one-page version (uses the files below from the main folder)
+content.js            ← ALL the words and links, for both versions. This is the file you edit.
+styles.css            The look (colours and layout), for both versions
 site.js               Builds every page from content.js
 logo.png              Logo
 robots.txt            Asks search engines not to crawl the site
@@ -26,15 +35,16 @@ robots.txt            Asks search engines not to crawl the site
 ## Editing content
 
 Open **`content.js`**. Every page has its own section with comments.
+Both versions read this one file, so an edit shows up on the multi-page portal and the one-page site.
 
 - **Change a link:** paste it between the quote marks, e.g. `url: "https://forms.gle/abc123"`.
 - **Empty links** (`url: ""`) still show their button. Clicking one shows
   *"This link hasn't been added yet"*. To find every link that's still missing, search the file for `url: ""`.
 - **Add a person, guide, team or note:** copy an existing `{ … },` line, paste it below and change the text.
 - **Remove one:** delete its `{ … },` line.
-- **Headings:** `*word*` draws the coloured underline, and `**words**` turns them purple.
-- **Colours:** `brand` (purple), `sun`, `coral`, `mint`, `sky`, `pink`, `ink`.
-- **When the real content is in,** set `sampleContent: false` (near the top) to hide the yellow preview bar.
+- **Colours:** `color: "energy"`, `"atlantic"`, `"teal"`, `"mist"` or `"frost"`.
+- **Changing the colours everywhere:** edit the values at the top of `styles.css` (`--energy`, `--atlantic` and so on).
+- **When the real content is in,** set `sampleContent: false` (near the top) to hide the dark preview bar.
 
 If a page goes blank after an edit, the last change is probably missing a comma or a quote mark.
 
@@ -47,7 +57,8 @@ cd ~/Documents/"Church Portal"
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. Press `Ctrl+C` in Terminal to stop it.
+Then open <http://localhost:8000> for the multi-page portal, or <http://localhost:8000/one-page/>
+for the one-page site. Press `Ctrl+C` in Terminal to stop it.
 
 ---
 
@@ -60,10 +71,15 @@ Then open <http://localhost:8000>. Press `Ctrl+C` in Terminal to stop it.
 4. Click **Create repository**.
 
 ### 2. Upload the files
-**Easiest (no command line):** on the new repository page, click **uploading an existing file**.
-Select everything in this folder (`Cmd+A` in Finder), drag it in, then click **Commit changes**.
-Every file sits at the top level (no sub-folders), so nothing can end up in the wrong place.
-Hidden files like `.nojekyll` may not show in Finder. Press `Cmd+Shift+.` to show them.
+**Easiest (no command line):** on the repository page, click **Add file → Upload files**.
+Open this folder in Finder, select everything **inside** it (`Cmd+A`), and **drag** the selection
+into the upload box. Then click **Commit changes**.
+
+- Drag the things *inside* the folder, not the folder itself. Dragging the folder puts everything
+  in an extra sub-folder and the portal shows a blank page.
+- Dragging keeps the `one-page` folder intact. The **choose your files** button can't pick folders,
+  so it would leave the one-page site out.
+- Hidden files like `.nojekyll` may not show in Finder. Press `Cmd+Shift+.` to show them.
 
 **With git (Terminal):**
 ```bash
@@ -77,7 +93,8 @@ git push -u origin main
 
 ### 3. Turn on GitHub Pages
 Repository → **Settings → Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → **Save**.
-After a minute or two it's live at `https://YOUR-USERNAME.github.io/church-portal/`.
+After a minute or two it's live at `https://YOUR-USERNAME.github.io/church-portal/`, and the
+one-page site at `https://YOUR-USERNAME.github.io/church-portal/one-page/`.
 
 ### 4. Use your own domain (optional)
 Where the domain was bought (its DNS settings):
