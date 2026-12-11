@@ -13,10 +13,10 @@ guides.html           Handbooks and how-tos (searchable, fold-out)
 serve.html            Serve teams + sign-up
 book.html             Book a 1:1
 safeguarding.html     Report a concern, policy, leads, DBS, helplines
-assets/content.js     ← ALL the words and links. This is the file you edit.
-assets/styles.css     The look (colours, fonts, layout)
-assets/site.js        Builds every page from content.js
-assets/logo.png       Logo
+content.js            ← ALL the words and links. This is the file you edit.
+styles.css            The look (colours, fonts, layout)
+site.js               Builds every page from content.js
+logo.png              Logo
 robots.txt            Asks search engines not to crawl the site
 .nojekyll             Tells GitHub Pages to serve the files as they are
 ```
@@ -25,7 +25,7 @@ robots.txt            Asks search engines not to crawl the site
 
 ## Editing content
 
-Open **`assets/content.js`**. Every page has its own section with comments.
+Open **`content.js`**. Every page has its own section with comments.
 
 - **Change a link:** paste it between the quote marks, e.g. `url: "https://forms.gle/abc123"`.
 - **Empty links** (`url: ""`) still show their button. Clicking one shows
@@ -61,7 +61,8 @@ Then open <http://localhost:8000>. Press `Ctrl+C` in Terminal to stop it.
 
 ### 2. Upload the files
 **Easiest (no command line):** on the new repository page, click **uploading an existing file**.
-Drag in everything inside this folder (the `assets` folder too), then click **Commit changes**.
+Select everything in this folder (`Cmd+A` in Finder), drag it in, then click **Commit changes**.
+Every file sits at the top level (no sub-folders), so nothing can end up in the wrong place.
 Hidden files like `.nojekyll` may not show in Finder. Press `Cmd+Shift+.` to show them.
 
 **With git (Terminal):**

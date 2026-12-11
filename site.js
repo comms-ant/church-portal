@@ -1,7 +1,7 @@
 /* ==================================================================
    A NEW THING LONDON · PORTAL — SITE SCRIPT
    Builds the header, footer, search and every page from
-   assets/content.js. To change words or links, edit content.js;
+   content.js. To change words or links, edit content.js;
    you shouldn't need to touch this file.
    ================================================================== */
 (function () {
@@ -14,7 +14,7 @@
     if (main) {
       main.innerHTML =
         '<div class="container" style="padding:56px 16px"><h1>Something isn’t right</h1>' +
-        '<p style="margin-top:12px">The portal couldn’t read <code>assets/content.js</code>. ' +
+        '<p style="margin-top:12px">The portal couldn’t read <code>content.js</code>. ' +
         "That usually means a missing comma or quote mark in the last edit.</p></div>";
     }
     return;
@@ -947,7 +947,7 @@
       console.error(err);
       main.innerHTML =
         '<div class="container" style="padding:56px 16px"><h1>This page couldn’t load</h1>' +
-        '<p style="margin-top:12px">Something in <code>assets/content.js</code> for this page looks wrong. ' +
+        '<p style="margin-top:12px">Something in <code>content.js</code> for this page looks wrong. ' +
         "Check the last edit for a missing comma or quote mark.</p></div>";
     }
 
