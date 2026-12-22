@@ -51,15 +51,16 @@ window.PORTAL = {
     intro: "From prayer notes and personal appointments to serving opportunities and community resources. Access it all right here.",
     searchPlaceholder: "Search: DBS, prayer notes…",   // used by the Search button in the header
     // The four boxes under the heading. They work best as an even number (2, 4 or 6).
-    // They're also listed in the footer. desc and keywords are only used by search.
+    // They're also listed in the footer. keywords are only used by search.
     cards: [
-      { label: "Rise & Shine notes", url: "prayer.html#folder",
-        desc: "Notes from our morning prayer meetings", keywords: ["drive", "google", "prayer meeting", "prayer notes", "folder"] },
-      { label: "Join serve team", url: "https://anewthing.churchsuite.com/-/forms/euip88ao",
-        desc: "Tell us where you'd like to help", keywords: ["volunteer", "rota", "help", "get involved"] },
-      { label: "Media", url: "media.html" },
-      { label: "Join ANT", url: "https://anewthing.churchsuite.com/-/forms/bawnjzrp",
-        desc: "Make A New Thing your church home", keywords: ["member", "membership", "join a new thing", "church", "belong", "new here"] },
+      { label: "Rise & Shine notes", color: "teal", url: "prayer.html#folder",
+        desc: "Notes from our morning prayer meetings.", keywords: ["drive", "google", "prayer meeting", "prayer notes", "folder"] },
+      { label: "Join serve team", color: "energy", url: "https://anewthing.churchsuite.com/-/forms/euip88ao",
+        desc: "Tell us where you'd like to help.", keywords: ["volunteer", "rota", "help", "get involved"] },
+      { label: "Media", color: "energy", url: "media.html",
+        desc: "Our videos, photos and playlist." },
+      { label: "Join ANT", color: "teal", url: "https://anewthing.churchsuite.com/-/forms/bawnjzrp",
+        desc: "Make A New Thing your church home.", keywords: ["member", "membership", "join a new thing", "church", "belong", "new here"] },
     ],
     quickEyebrow: "Quick actions",
     tilesEyebrow: "The portal",

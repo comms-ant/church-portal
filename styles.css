@@ -209,18 +209,14 @@ kbd {
 @media (max-width: 480px) { .hero.home .eyebrow { font-size: 11px; letter-spacing: .1em; } }
 /* The four boxes, in their own section under the home page heading: always two across */
 .card-sec { background: var(--mist); padding: clamp(32px, 4.4vw, 56px) 0; }
-.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.6vw, 20px); }
-.card {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 100%;
-  min-height: clamp(96px, 11vw, 136px); padding: 18px clamp(18px, 2.6vw, 34px);
-  border-radius: clamp(20px, 2.2vw, 28px); background: var(--atlantic); color: #fff; text-decoration: none;
-  font-size: clamp(18px, 2.3vw, 28px); font-weight: 700; letter-spacing: -.03em; line-height: 1.12;
-  transition: background .2s;
+.cells.two { grid-template-columns: 1fr 1fr; }
+.card-sec .cell { background: var(--paper); }
+.card-sec a.cell:hover { background: var(--grad-soft); }
+@media (max-width: 560px) {
+  .cells.two .cell { padding: 20px 16px; min-height: 0; gap: 10px; }
+  .cells.two h3 { font-size: 20px; }
+  .cells.two p { font-size: 14px; line-height: 1.45; }
 }
-.card:hover { background: var(--ink); }
-.card .arrow { transition: transform .2s; }
-.card:hover .arrow { transform: translateX(4px); }
-@media (max-width: 480px) { .card .arrow { display: none; } }
 .hero.teal, .hero.green { background: linear-gradient(145deg, #F3F8FE 0%, var(--mist) 40%, var(--teal) 100%); }
 .hero.energy, .hero.pink { background: linear-gradient(145deg, #FBF4FD 0%, var(--lilac) 42%, var(--energy) 100%); }
 .hero.mist  { background: linear-gradient(145deg, #F8FBFE 0%, var(--mist) 100%); }
@@ -297,7 +293,7 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
 /* An event: white card with a date tile */
 .week-event {
   display: grid; grid-template-columns: auto 1fr auto; gap: clamp(14px, 1.6vw, 20px); align-items: center;
-  padding: 12px clamp(16px, 1.8vw, 24px) 12px 12px; border-radius: clamp(20px, 2.2vw, 28px);
+  padding: 12px clamp(16px, 1.8vw, 24px) 12px 12px;
   background: #fff; color: var(--ink); text-decoration: none; transition: background .2s;
 }
 .week-event:hover { background: var(--mist); }
@@ -305,7 +301,7 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .week-event .body b { display: block; font-size: clamp(18px, 1.8vw, 22px); letter-spacing: -.03em; line-height: 1.15; margin-bottom: 3px; color: var(--ink); }
 .week-date {
   display: grid; justify-items: center; align-content: center; gap: 3px; width: 72px; height: 80px;
-  border-radius: 16px; background: var(--atlantic); color: #fff; line-height: 1;
+  background: var(--atlantic); color: #fff; line-height: 1;
 }
 .week-date b { font-size: 28px; letter-spacing: -.04em; }
 .week-date small { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
@@ -317,7 +313,7 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .sec.calendar { padding: clamp(44px, 5.4vw, 70px) 0; }
 .calendar .head { margin-bottom: 24px; }
 .calendar h2.big { margin-bottom: 0; }
-.cal-frame { display: block; width: 100%; border: 1px solid var(--ink); border-radius: clamp(20px, 2.2vw, 28px); background: #fff; }
+.cal-frame { display: block; width: 100%; border: 1px solid var(--ink); background: #fff; }
 .cal-link { margin: 18px 0 0; }
 
 /* ---------- Sections ---------- */

@@ -205,9 +205,10 @@
   // The grid of boxes in its own section, under the home page heading
   function cardsHTML(cards) {
     if (!cards || !cards.length) return "";
-    return '<section class="card-sec" aria-label="Shortcuts"><div class="wrap"><ul class="cards">' + cards.map(function (c) {
-      return "<li>" + a(c.url, "<span>" + esc(c.label) + '</span><span class="arrow" aria-hidden="true">' + arrow(c.url) + "</span>", "card") + "</li>";
-    }).join("") + "</ul></div></section>";
+    return '<section class="card-sec" aria-label="Shortcuts"><div class="wrap"><div class="cells two">' + cards.map(function (c, i) {
+      return a(c.url, '<span class="num">' + sq(c.color) + pad(i + 1) + "</span><h3>" + esc(c.label) + "</h3>" + (c.desc ? "<p>" + esc(c.desc) + "</p>" : "") +
+        '<span class="go">Open ' + arrow(c.url) + "</span>", "cell");
+    }).join("") + "</div></div></section>";
   }
 
   function pillsHTML(links) {
