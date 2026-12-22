@@ -1,10 +1,11 @@
 # A New Thing London · Portal
 
 A portal for the church team and family: directory, Rise & Shine prayer, guides, serve teams,
-1:1 bookings and safeguarding. It comes in two versions that share the same words and look:
+1:1 bookings and safeguarding. There are two separate sites:
 
-- **Multi-page portal** (the main folder): one page per section.
-- **One-page site** (`one-page/`): everything on a single scrolling page, kept minimal.
+- **Multi-page portal** (this main folder): one page per section. Lives in the `church-portal` repository.
+- **One-page site** (the `one-page` folder): everything on a single scrolling page, kept minimal.
+  It's a separate site with its own copies of the files and its own repository. See `one-page/README.md`.
 
 The layout is inspired by creativeedge.live: bold capital headings, square corners and thin lines.
 The colours are the church palette. **Energy** (purple `#AC41CB`) and **Atlantic** (navy `#344492`) lead,
@@ -14,16 +15,17 @@ It uses the computer's built-in Helvetica/Arial, so no web fonts load.
 Plain HTML, CSS and JavaScript. There's no build step, so the folder can be uploaded to GitHub Pages as it is.
 
 ```
-index.html            Portal home (search, quick actions, tiles)
-directory.html        Who's who + "Who do I ask about…?"
-prayer.html           Rise & Shine: meeting, notes folder, prayer requests
+index.html            Portal home (four boxes, This week, ChurchSuite calendar, quick actions, tiles)
+directory.html        Teams and who's in them + "Who do I ask about…?"
+prayer.html           Rise & Shine: meeting times, Zoom link, notes folder
 guides.html           Handbooks and how-tos (searchable, fold-out)
 serve.html            Serve teams + sign-up
 book.html             Book a 1:1
+media.html            YouTube, photo album and Spotify
 safeguarding.html     Report a concern, policy, leads, DBS, helplines
-one-page/index.html   The one-page version (uses the files below from the main folder)
-content.js            ← ALL the words and links, for both versions. This is the file you edit.
-styles.css            The look (colours and layout), for both versions
+one-page/             The separate one-page site (not part of this repository)
+content.js            ← ALL the words and links. This is the file you edit.
+styles.css            The look (colours and layout)
 site.js               Builds every page from content.js
 logo.png              Logo
 robots.txt            Asks search engines not to crawl the site
@@ -35,12 +37,15 @@ robots.txt            Asks search engines not to crawl the site
 ## Editing content
 
 Open **`content.js`**. Every page has its own section with comments.
-Both versions read this one file, so an edit shows up on the multi-page portal and the one-page site.
+The one-page site has its own, different copy in `one-page/content.js`. To make the same change on both
+sites, edit both files. Don't copy the main `content.js` over the one-page copy: the two have different
+sections now, and the one-page site would stop loading.
 
 - **Change a link:** paste it between the quote marks, e.g. `url: "https://forms.gle/abc123"`.
 - **Empty links** (`url: ""`) still show their button. Clicking one shows
   *"This link hasn't been added yet"*. To find every link that's still missing, search the file for `url: ""`.
-- **Add a person, guide, team or note:** copy an existing `{ … },` line, paste it below and change the text.
+- **Add someone to the Directory:** put `{ name: "Sam", role: "Team lead", email: "" },` between their team's `[` and `]`.
+- **Add a guide, team or note:** copy an existing `{ … },` line, paste it below and change the text.
 - **Remove one:** delete its `{ … },` line.
 - **Colours:** `color: "energy"`, `"atlantic"`, `"teal"`, `"mist"` or `"frost"`.
 - **Changing the colours everywhere:** edit the values at the top of `styles.css` (`--energy`, `--atlantic` and so on).
@@ -77,8 +82,8 @@ into the upload box. Then click **Commit changes**.
 
 - Drag the things *inside* the folder, not the folder itself. Dragging the folder puts everything
   in an extra sub-folder and the portal shows a blank page.
-- Dragging keeps the `one-page` folder intact. The **choose your files** button can't pick folders,
-  so it would leave the one-page site out.
+- Leave out the `one-page` folder: `Cmd`-click it to deselect it before you drag.
+  It has its own repository.
 - Hidden files like `.nojekyll` may not show in Finder. Press `Cmd+Shift+.` to show them.
 
 **With git (Terminal):**
@@ -93,8 +98,7 @@ git push -u origin main
 
 ### 3. Turn on GitHub Pages
 Repository → **Settings → Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → **Save**.
-After a minute or two it's live at `https://YOUR-USERNAME.github.io/church-portal/`, and the
-one-page site at `https://YOUR-USERNAME.github.io/church-portal/one-page/`.
+After a minute or two it's live at `https://YOUR-USERNAME.github.io/church-portal/`.
 
 ### 4. Use your own domain (optional)
 Where the domain was bought (its DNS settings):
