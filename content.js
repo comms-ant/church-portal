@@ -51,7 +51,7 @@ window.PORTAL = {
     intro: "From prayer notes and personal appointments to serving opportunities and community resources. Access it all right here.",
     searchPlaceholder: "Search: DBS, prayer notes…",   // used by the Search button in the header
     // The four boxes under the heading. They work best as an even number (2, 4 or 6).
-    // They're also listed in the footer. keywords are only used by search.
+    // They're also listed in the footer. desc and keywords are only used by search.
     cards: [
       { label: "Rise & Shine notes", color: "teal", url: "prayer.html#folder",
         desc: "Notes from our morning prayer meetings.", keywords: ["drive", "google", "prayer meeting", "prayer notes", "folder"] },
