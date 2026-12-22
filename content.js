@@ -48,7 +48,7 @@ window.PORTAL = {
   home: {
     eyebrow: "A New Thing London · Community Portal",
     title: "One house,\nMany parts.",   // \n starts a new line
-    intro: "From prayer notes and personal appointments to serving opportunities and community resources. Access it all right here.",
+    intro: "From prayer notes and booking 1:1's to serving opportunities and community resources. Access it all right here.",
     searchPlaceholder: "Search: DBS, prayer notes…",   // used by the Search button in the header
     // The four boxes under the heading. They work best as an even number (2, 4 or 6).
     // They're also listed in the footer. keywords are only used by search.
