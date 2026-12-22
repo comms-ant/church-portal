@@ -14,7 +14,7 @@
   var ONE = PAGE === "one-page";               // one-page site?
   var ROOT = body.getAttribute("data-root") || ""; // "../" on the one-page site
   var MAIN = document.getElementById("main");
-  var ORDER = ["directory", "prayer", "guides", "serve", "book", "safeguarding"];
+  var ORDER = ["directory", "prayer", "guides", "serve", "book", "media", "safeguarding"];
 
   if (!P || !P.pages) {
     MAIN.innerHTML =
@@ -25,6 +25,8 @@
   }
 
   var S = P.site, H = P.home, PG = P.pages;
+  var BOOK = PG.book.url || "book.html"; // where the "Book a 1:1" buttons go
+  var GIVE = P.giving && P.giving.url ? P.giving : null; // "Giving" goes straight to Stewardship
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------- Helpers ---------------- */
@@ -85,8 +87,9 @@
 
   /* ---------------- Shared blocks ---------------- */
   function headHTML(eyebrow, title, intro) {
-    return '<div class="head rv">' +
-      (eyebrow ? '<p class="eyebrow">' + esc(eyebrow) + "</p>" : "") +
+    var tag = title ? "p" : "h2"; // with no big title, the small label is the heading
+    return '<div class="head rv' + (title ? "" : " bare") + '">' +
+      (eyebrow ? "<" + tag + ' class="eyebrow">' + esc(eyebrow) + "</" + tag + ">" : "") +
       (title ? '<h2 class="big">' + esc(title) + "</h2>" : "") +
       (intro ? '<p class="lead">' + esc(intro) + "</p>" : "") + "</div>";
   }
@@ -99,12 +102,86 @@
       '<ul class="results" id="' + id + '-results" role="listbox" hidden></ul></div>';
   }
 
-  function noticesHTML() {
-    if (!P.notices || !P.notices.length) return "";
-    return '<div class="notices"><div class="wrap">' + P.notices.map(function (n) {
-      return a(n.url, '<span class="eyebrow lab">' + esc(n.label) + '</span><span class="body"><b>' + esc(n.title) + "</b>" +
-        esc(n.text) + '</span><span class="arrow" aria-hidden="true">' + arrow(n.url) + "</span>", "notice");
-    }).join("") + "</div></div>";
+  /* "This week" strip: filled in from the ChurchSuite calendar's event feed */
+  function thisWeekHTML() {
+    var w = P.thisWeek;
+    if (!w || !P.calendar || !P.calendar.url) return "";
+    return '<section class="week" aria-labelledby="week-label"><div class="wrap week-in">' +
+      '<div><h2 class="eyebrow lab" id="week-label">' + esc(w.label) + '</h2><p class="week-dates">' + esc(weekRange(new Date())) + "</p></div>" +
+      '<div class="week-list" id="week-list" aria-live="polite"><p class="week-msg">Checking the calendar\u2026</p></div></div></section>';
+  }
+
+  // Dates are always worked out in London time, wherever the visitor is
+  function londonDay(d) {
+    var p = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + "-" + p.month + "-" + p.day;
+  }
+  function endOfWeek(now) { // the coming Sunday, as YYYY-MM-DD
+    var d = new Date(londonDay(now) + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + (7 - d.getUTCDay()) % 7);
+    return d.toISOString().slice(0, 10);
+  }
+  function weekRange(now) { // "21 – 27 Dec", or "28 Dec – 3 Jan" across two months
+    var sun = new Date(endOfWeek(now) + "T12:00:00Z"), mon = new Date(sun);
+    mon.setUTCDate(sun.getUTCDate() - 6);
+    var m1 = MONTHS[mon.getUTCMonth()], m2 = MONTHS[sun.getUTCMonth()];
+    return mon.getUTCDate() + (m1 === m2 ? "" : " " + m1) + " \u2013 " + sun.getUTCDate() + " " + m2;
+  }
+  function eventTime(ev) {
+    if (ev.all_day) return "All day";
+    return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", minute: "2-digit", hour12: true })
+      .format(ev.start).replace(":00", "").replace(/\s/g, "").toLowerCase();
+  }
+
+  // One event: a date tile, then its name, time and place
+  function eventCard(ev) {
+    var where = ev.location && ev.location.name, url = ev.url || "#calendar";
+    var day = londonDay(ev.start).split("-");
+    var weekday = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short" }).format(ev.start);
+    return a(url, '<span class="week-date"><small>' + esc(weekday) + " </small><b>" + (+day[2]) + "</b><small> " + MONTHS[+day[1] - 1] + "</small></span>" +
+      '<span class="body"><b>' + esc(ev.name) + "</b> " + esc([eventTime(ev), where].filter(Boolean).join(" \u00b7 ")) +
+      '</span><span class="arrow" aria-hidden="true">' + arrow(url) + "</span>", "week-event");
+  }
+
+  function weekContent(events, now) {
+    var w = P.thisWeek, sunday = endOfWeek(now), MAX = 4;
+    var upcoming = events.map(function (ev) {
+      ev.start = new Date(ev.starts_at);
+      ev.end = new Date(ev.ends_at || ev.starts_at);
+      return ev;
+    }).filter(function (ev) {
+      return !isNaN(ev.start) && ev.end >= now && !/cancel/i.test(ev.status || "");
+    }).sort(function (x, y) { return x.start - y.start; });
+    var week = upcoming.filter(function (ev) { return londonDay(ev.start) <= sunday; });
+
+    if (!week.length) {
+      var next = upcoming[0];
+      return '<p class="week-msg"><b>' + esc(w.emptyTitle) + "</b> " + esc(w.emptyText) + "</p>" +
+        (next ? '<p class="eyebrow week-next">' + esc(w.nextLabel) + "</p>" + eventCard(next) : "");
+    }
+    return week.slice(0, MAX).map(eventCard).join("") + (week.length > MAX
+      ? '<p class="week-msg"><a href="#calendar">+ ' + (week.length - MAX) + " more in the calendar</a></p>" : "");
+  }
+
+  function setupThisWeek() {
+    var box = document.getElementById("week-list");
+    if (!box) return;
+    fetch(P.calendar.url.replace(/[?#].*$/, "").replace(/\/$/, "") + "/json", { credentials: "omit" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) { box.innerHTML = weekContent(data.events, new Date()); })
+      .catch(function () {
+        box.innerHTML = '<p class="week-msg"><a href="#calendar">' + esc(P.thisWeek.errorText) + "</a></p>";
+      });
+  }
+
+  function calendarHTML() {
+    var c = P.calendar;
+    if (!c || !c.url) return "";
+    return '<section class="sec calendar" id="calendar"><div class="wrap">' + headHTML(c.eyebrow, c.title) +
+      '<iframe class="cal-frame" src="' + esc(c.url) + '" title="Church calendar" height="' + (parseInt(c.height, 10) || 800) + '"></iframe>' +
+      '<p class="cal-link">' + a(c.url, esc(c.linkText) + " " + arrow(c.url), "link") + "</p></div></section>";
   }
 
   function rowHTML(url, num, title, desc, attrs) {
@@ -114,16 +191,30 @@
       '<span class="arrow" aria-hidden="true">' + arrow(url) + "</span>", "row") + "</li>";
   }
 
-  function personCell(p) {
-    var av = p.photo
-      ? '<img class="av" src="' + esc(asset(p.photo)) + '" alt="" loading="lazy">'
-      : '<span class="av" aria-hidden="true">' + esc((p.name || "?").charAt(0)) + "</span>";
-    return '<article class="cell person" id="person-' + slug(p.name) + '" data-cat="' + esc(p.team) + '">' +
-      '<div class="p-top">' + av + "<div><h3>" + esc(p.name) + '</h3><p class="eyebrow role">' + esc(p.role) + "</p></div></div>" +
-      (p.about ? "<p>" + esc(p.about) + "</p>" : "") +
-      '<div class="acts">' + a(p.email ? "mailto:" + p.email : "", "Email", "link") +
-      (p.book ? a("book.html", "Book a 1:1", "link") : "") +
-      '<span class="tag">' + esc(p.team) + "</span></div></article>";
+  // One directory team: its name, then the people in it
+  function groupCell(g, i) {
+    var people = g.people || [];
+    return '<article class="cell" id="group-' + esc(g.id) + '"><span class="num">' + sq(g.color) + pad(i + 1) + "</span>" +
+      "<h3>" + esc(g.name) + "</h3>" +
+      (people.length ? '<ul class="members">' + people.map(function (p) {
+        return "<li><b>" + esc(p.name) + "</b>" + (p.role ? "<span>" + esc(p.role) + "</span>" : "") +
+          (p.email ? a("mailto:" + p.email, "Email", "link", ' aria-label="Email ' + esc(p.name) + '"') : "") + "</li>";
+      }).join("") + "</ul>" : '<p class="muted">' + esc(PG.directory.emptyGroup) + "</p>") + "</article>";
+  }
+
+  // The grid of boxes in its own section, under the home page heading
+  function cardsHTML(cards) {
+    if (!cards || !cards.length) return "";
+    return '<section class="card-sec" aria-label="Shortcuts"><div class="wrap"><ul class="cards">' + cards.map(function (c) {
+      return "<li>" + a(c.url, "<span>" + esc(c.label) + '</span><span class="arrow" aria-hidden="true">' + arrow(c.url) + "</span>", "card") + "</li>";
+    }).join("") + "</ul></div></section>";
+  }
+
+  function pillsHTML(links) {
+    return '<ul class="pills rv">' + links.map(function (x) {
+      return "<li>" + a(x.url, '<span class="t">' + esc(x.title) + '<span class="d">' + esc(x.text) + '</span></span><span class="arrow" aria-hidden="true">' +
+        arrow(x.url) + "</span>", "pill " + esc(x.color), ' id="' + esc(x.id) + '"') + "</li>";
+    }).join("") + "</ul>";
   }
 
   function askRows(items) {
@@ -156,13 +247,20 @@
     }).join("") + "</div>";
   }
 
+  // Small label/value list. Anything left out of content.js is skipped.
+  function kvHTML(pairs) {
+    pairs = pairs.filter(function (p) { return p[1]; });
+    return pairs.length ? '<dl class="kv">' + pairs.map(function (p) {
+      return "<div><dt>" + p[0] + "</dt><dd>" + esc(p[1]) + "</dd></div>";
+    }).join("") + "</dl>" : "";
+  }
+
   function teamCell(t, i, formUrl) {
     return '<article class="cell" id="team-' + esc(t.id) + '">' +
       '<div class="cell-top"><span class="num">' + sq(t.color) + pad(i + 1) + "</span>" +
       (t.dbs ? a("safeguarding.html#dbs", "DBS check", "tag hot") : "") + "</div>" +
       "<h3>" + esc(t.name) + "</h3><p>" + esc(t.text) + "</p>" +
-      '<dl class="kv"><div><dt>When</dt><dd>' + esc(t.when) + "</dd></div><div><dt>Commitment</dt><dd>" + esc(t.commitment) +
-      "</dd></div><div><dt>Lead</dt><dd>" + esc(t.lead) + "</dd></div></dl>" +
+      kvHTML([["When", t.when], ["Commitment", t.commitment], ["Lead", t.lead]]) +
       '<div class="acts">' + a(t.url || formUrl, "Sign up " + arrow(t.url || formUrl), "link") +
       (t.link ? a(t.link.url, esc(t.link.label) + " " + arrow(t.link.url), "link") : "") + "</div></article>";
   }
@@ -171,8 +269,8 @@
     return '<article class="cell" id="' + esc(o.id) + '">' +
       '<div class="cell-top"><span class="num">' + sq(o.color) + esc(o.length) + "</span></div>" +
       "<h3>" + esc(o.title) + "</h3><p>" + esc(o.text) + "</p>" +
-      '<dl class="kv"><div><dt>With</dt><dd>' + esc(o.with) + "</dd></div><div><dt>Where</dt><dd>" + esc(o.where) + "</dd></div></dl>" +
-      '<div class="acts">' + a(o.url, "Book a time " + arrow(o.url), "btn sm") + "</div></article>";
+      kvHTML([["With", o.with], ["Where", o.where]]) +
+      '<div class="acts">' + a(o.url || PG.book.url, "Book a time " + arrow(o.url || PG.book.url), "btn sm") + "</div></article>";
   }
 
   function stepCells(steps) {
@@ -237,10 +335,10 @@
   function headerHTML() {
     var navLinks = ORDER.filter(function (k) { return k !== "book"; }).map(function (k) {
       return '<a href="' + pageUrl(k) + '"' + (!ONE && k === PAGE ? ' aria-current="page"' : "") + ' data-key="' + k + '">' + esc(PG[k].nav) + "</a>";
-    }).join("");
+    }).join("") + (GIVE ? a(GIVE.url, esc(GIVE.nav)) : "");
     var menuLinks = ORDER.map(function (k, i) {
       return '<a class="m-link" href="' + pageUrl(k) + '"' + (!ONE && k === PAGE ? ' aria-current="page"' : "") + "><span>" + pad(i + 1) + "</span>" + esc(PG[k].nav) + "</a>";
-    }).join("");
+    }).join("") + (GIVE ? a(GIVE.url, "<span>" + pad(ORDER.length + 1) + "</span>" + esc(GIVE.nav), "m-link") : "");
     return (S.sampleContent ? '<div class="sample">' + esc(S.sampleText) + "</div>" : "") +
       '<header class="nav" id="site-header"><div class="wrap nav-in">' +
       '<a class="brand" href="' + (ONE ? "#main" : "index.html") + '" aria-label="' + esc(S.name + " " + S.portalName) + ': home">' +
@@ -248,21 +346,18 @@
       '<span class="brand-t"><b>' + esc(S.name) + "</b><small>" + esc(S.portalName) + "</small></span></a>" +
       '<nav class="links" aria-label="Main">' + navLinks + "</nav>" +
       '<button type="button" class="icon-btn" data-open-search aria-label="Search">' + ICON.search + '<span class="lbl">Search</span><kbd>/</kbd></button>' +
-      '<a class="btn energy cta" href="' + pageUrl("book") + '">' + esc(PG.book.nav) + " →</a>" +
+      a(BOOK, esc(PG.book.nav) + " " + arrow(BOOK), "btn energy cta") +
       '<button type="button" class="icon-btn menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">' + ICON.menu + "</button>" +
       "</div></header>" +
       '<div class="menu" id="menu" hidden><div class="wrap"><nav aria-label="Menu">' +
       (ONE ? "" : '<a class="m-link" href="index.html"' + (PAGE === "home" ? ' aria-current="page"' : "") + "><span>00</span>Home</a>") +
-      menuLinks + '</nav><div class="btns">' + a(pageUrl("book"), esc(PG.book.nav) + " →", "btn light") + "</div></div></div>";
+      menuLinks + '</nav><div class="btns">' + a(BOOK, esc(PG.book.nav) + " " + arrow(BOOK), "btn light") + "</div></div></div>";
   }
 
   function footerHTML() {
     var pages = ORDER.map(function (k) { return '<li><a href="' + pageUrl(k) + '">' + esc(PG[k].nav) + "</a></li>"; }).join("");
-    var quick = (P.quickActions || []).map(function (q) { return "<li>" + a(q.url, esc(q.label)) + "</li>"; }).join("");
+    var quick = (H.cards || []).concat(P.quickActions || []).map(function (q) { return "<li>" + a(q.url, esc(q.label)) + "</li>"; }).join("");
     var socials = (P.socials || []).map(function (s) { return "<li>" + a(s.url, esc(s.name) + " ↗") + "</li>"; }).join("");
-    var other = ONE
-      ? '<a href="' + ROOT + 'index.html">Multi-page version</a>'
-      : '<a href="one-page/">One-page version</a>';
     return '<footer class="foot" id="site-footer"><div class="wrap">' +
       '<p class="foot-word" aria-hidden="true">' + esc(S.name) + ".</p>" +
       '<div class="foot-grid">' +
@@ -270,7 +365,7 @@
       "<div><h4>The portal</h4><ul>" + (ONE ? "" : '<li><a href="index.html">Home</a></li>') + pages + "</ul></div>" +
       "<div><h4>Quick links</h4><ul>" + quick + "</ul></div>" +
       "<div><h4>Follow</h4><ul>" + socials + "</ul></div></div>" +
-      '<div class="foot-bottom"><span>' + esc(S.privateNote) + "</span><span>" + other + ' · <a href="#main">Back to top ↑</a></span></div>' +
+      '<div class="foot-bottom"><span>' + esc(S.privateNote) + '</span><a href="#main">Back to top ↑</a></div>' +
       "</div></footer>";
   }
 
@@ -308,29 +403,26 @@
     MAIN.innerHTML =
       '<section class="hero home" id="top"><div class="wrap">' +
       '<p class="eyebrow">' + esc(H.eyebrow) + "</p>" +
-      '<h1 class="display">' + esc(H.title) + "</h1>" +
-      '<p class="lead">' + esc(H.intro) + "</p>" + searchBoxHTML("home-search") +
-      '<p class="topics">Try: ' + (H.searchExamples || []).map(function (x) {
-        return '<button type="button" data-try="' + esc(x) + '">' + esc(x) + "</button>";
-      }).join(" · ") + "</p></div></section>" +
-      noticesHTML() +
+      '<h1 class="display">' + esc(H.title).replace(/\n/g, "<br>") + "</h1>" +
+      '<p class="lead">' + esc(H.intro) + "</p></div></section>" + cardsHTML(H.cards) +
+      thisWeekHTML() + calendarHTML() +
       '<section class="sec paper"><div class="wrap">' + headHTML(H.quickEyebrow, H.quickTitle) +
       '<ul class="rows rv">' + P.quickActions.map(function (q, i) { return rowHTML(q.url, pad(i + 1), q.label, q.desc); }).join("") + "</ul></div></section>" +
       '<section class="sec"><div class="wrap">' + headHTML(H.tilesEyebrow, H.tilesTitle, H.tilesIntro) +
-      '<div class="cells c3 rv">' + ORDER.map(function (k, i) {
+      '<div class="cells c3 fill rv">' + ORDER.map(function (k, i) {
         var p = PG[k];
         return a(k + ".html", '<span class="num">' + sq(p.color) + pad(i + 1) + "</span><h3>" + esc(p.nav) + "</h3><p>" + esc(p.tile) +
           '</p><span class="go">Open →</span>', "cell");
-      }).join("") + "</div></div></section>";
+      }).join("") + (GIVE ? a(GIVE.url, '<span class="num">' + sq(GIVE.color) + pad(ORDER.length + 1) + "</span><h3>" + esc(GIVE.nav) + "</h3><p>" +
+        esc(GIVE.tile) + '</p><span class="go">Open ' + arrow(GIVE.url) + "</span>", "cell") : "") + "</div></div></section>";
   }
 
   function renderDirectory() {
     var d = PG.directory;
     MAIN.innerHTML = pageHero("directory") +
-      '<section class="sec"><div class="wrap">' +
+      '<section class="sec" id="groups"><div class="wrap">' + headHTML(d.groupsEyebrow, d.groupsTitle) +
       '<div class="note rv"><b>' + esc(d.privacy.title) + "</b><p>" + esc(d.privacy.text) + "</p></div>" +
-      chipsHTML("people", unique(d.people.map(function (p) { return p.team; })), "Filter by team") +
-      '<div class="cells c3 rv" id="people">' + d.people.map(personCell).join("") + "</div></div></section>" +
+      '<div class="cells c3 tight rv">' + d.groups.map(groupCell).join("") + "</div></div></section>" +
       '<section class="sec paper" id="ask"><div class="wrap">' + headHTML(d.ask.eyebrow, d.ask.title, d.ask.intro) +
       askRows(d.ask.items) + "</div></section>" + morePages("directory");
   }
@@ -342,14 +434,12 @@
       '<div><p class="eyebrow">Rise &amp; Shine</p><h2 class="big">' + esc(m.title) + "</h2></div>" +
       '<div><dl class="meta">' + m.details.map(function (x) { return "<div><dt>" + esc(x.label) + "</dt><dd>" + esc(x.text) + "</dd></div>"; }).join("") + "</dl>" +
       a(m.url, esc(m.button) + " " + arrow(m.url), "btn light") + "</div></div></section>" +
-      '<section class="sec"><div class="wrap"><div class="cells c2 rv">' +
+      '<section class="sec"><div class="wrap"><div class="cells rv">' +
       '<article class="cell" id="folder"><span class="num">' + sq("teal") + 'Notes</span><h3>' + esc(p.folder.title) + "</h3><p>" + esc(p.folder.text) + "</p>" +
       '<p class="small muted">' + esc(p.folder.lockNote) + '</p><div class="acts">' + a(p.folder.url, esc(p.folder.button) + " " + arrow(p.folder.url), "btn sm") + "</div></article>" +
-      '<article class="cell" id="request"><span class="num">' + sq("energy") + 'Requests</span><h3>' + esc(p.request.title) + "</h3><p>" + esc(p.request.text) + "</p>" +
-      '<div class="acts">' + a(p.request.url, esc(p.request.button) + " " + arrow(p.request.url), "btn sm") + "</div></article>" +
       "</div></div></section>" +
       '<section class="sec paper" id="notes"><div class="wrap">' + headHTML(p.notesEyebrow, p.notesTitle) + noteRows(p.notes, p.folder.url) + "</div></section>" +
-      '<section class="sec grad center"><div class="wrap rv"><p class="eyebrow">' + esc(p.focus.label) + '</p><p class="verse">“' + esc(p.focus.verse) +
+      '<section class="sec grad center"><div class="wrap rv"><p class="verse">“' + esc(p.focus.verse) +
       '”</p><p class="eyebrow">' + esc(p.focus.ref) + "</p></div></section>" + morePages("prayer");
   }
 
@@ -369,7 +459,7 @@
     MAIN.innerHTML = pageHero("serve", '<div class="btns">' + a(s.formUrl, "Sign up to serve " + arrow(s.formUrl), "btn") + "</div>") +
       '<section class="sec"><div class="wrap">' + headHTML(s.howTitle) + stepCells(s.steps) + "</div></section>" +
       '<section class="sec paper" id="teams"><div class="wrap">' + headHTML(s.teamsEyebrow, s.teamsTitle) +
-      '<div class="cells c2 rv">' + s.teams.map(function (t, i) { return teamCell(t, i, s.formUrl); }).join("") + "</div></div></section>" +
+      '<div class="cells c3 tight rv">' + s.teams.map(function (t, i) { return teamCell(t, i, s.formUrl); }).join("") + "</div></div></section>" +
       '<section class="sec dark"><div class="wrap split rv"><div><p class="eyebrow">Still deciding?</p><h2 class="big">' + esc(s.notSure.title) + "</h2></div>" +
       '<div><p class="lead">' + esc(s.notSure.text) + "</p>" + a(s.notSure.url, esc(s.notSure.button) + " " + arrow(s.notSure.url), "btn light") + "</div></div></section>" +
       morePages("serve");
@@ -377,7 +467,7 @@
 
   function renderBook() {
     var b = PG.book;
-    MAIN.innerHTML = pageHero("book") +
+    MAIN.innerHTML = pageHero("book", b.url ? '<div class="btns">' + a(b.url, esc(b.nav) + " " + arrow(b.url), "btn") + "</div>" : "") +
       '<section class="sec"><div class="wrap">' + headHTML("How it works") + stepCells(b.steps) + "</div></section>" +
       '<section class="sec paper" id="options"><div class="wrap">' + headHTML(b.optionsEyebrow, b.optionsTitle) +
       '<div class="cells c2 rv">' + b.options.map(optionCell).join("") + "</div></div></section>" +
@@ -385,6 +475,11 @@
       '<section class="sec dark"><div class="wrap split rv"><div><p class="eyebrow">Urgent</p><h2 class="big">' + esc(b.urgent.text) + "</h2></div>" +
       "<div>" + a(b.urgent.url, esc(b.urgent.button) + " " + arrow(b.urgent.url), "btn energy") + "</div></div></section>" +
       morePages("book");
+  }
+
+  function renderMedia() {
+    MAIN.innerHTML = pageHero("media") +
+      '<section class="sec"><div class="wrap">' + pillsHTML(PG.media.links) + "</div></section>" + morePages("media");
   }
 
   function renderSafeguarding() {
@@ -416,11 +511,11 @@
       '<p class="eyebrow">' + esc(H.eyebrow) + '</p><h1 class="display">' + esc(H.title) + "</h1>" +
       '<p class="lead">' + esc(H.intro) + "</p>" + searchBoxHTML("home-search") +
       '<div class="btns">' + P.quickActions.map(function (q) { return a(q.url, esc(q.label) + " " + arrow(q.url), "btn ghost sm"); }).join("") + "</div>" +
-      "</div></section>" + noticesHTML() +
+      "</div></section>" + thisWeekHTML() +
 
       // Directory
       '<section class="sec paper" id="directory"><div class="wrap">' + secHead("directory") +
-      '<div class="cells c3 tight rv">' + d.people.map(personCell).join("") + "</div>" +
+      '<div class="cells c3 tight rv">' + d.groups.map(groupCell).join("") + "</div>" +
       '<p class="small muted mt">' + esc(d.privacy.text) + "</p>" +
       '<div class="sub" id="ask"><h3 class="sub-t">' + esc(d.ask.title) + "</h3>" + askRows(d.ask.items) + "</div>" +
       "</div></section>" +
@@ -429,8 +524,7 @@
       '<section class="sec dark" id="prayer"><div class="wrap">' + secHead("prayer") +
       '<div class="rv" id="meeting"><dl class="meta">' + pr.meeting.details.map(function (x) { return "<div><dt>" + esc(x.label) + "</dt><dd>" + esc(x.text) + "</dd></div>"; }).join("") + "</dl>" +
       '<div class="btns">' + a(pr.meeting.url, esc(pr.meeting.button) + " " + arrow(pr.meeting.url), "btn light") +
-      a(pr.folder.url, esc(pr.folder.button) + " " + arrow(pr.folder.url), "btn ghost", ' id="folder"') +
-      a(pr.request.url, esc(pr.request.button) + " " + arrow(pr.request.url), "btn ghost", ' id="request"') + "</div>" +
+      a(pr.folder.url, esc(pr.folder.button) + " " + arrow(pr.folder.url), "btn ghost", ' id="folder"') + "</div>" +
       '<p class="small muted mt">' + esc(pr.folder.lockNote) + "</p></div>" +
       '<div class="sub" id="notes"><h3 class="sub-t">' + esc(pr.notesTitle) + "</h3>" + noteRows(pr.notes, pr.folder.url) + "</div>" +
       '<p class="verse-sm rv">“' + esc(pr.focus.verse) + "”<span>" + esc(pr.focus.ref) + "</span></p>" +
@@ -447,7 +541,7 @@
       secHead("serve", '<ol class="inline-steps">' + sv.steps.map(function (s) { return "<li><b>" + esc(s.title) + ".</b> " + esc(s.text) + "</li>"; }).join("") + "</ol>") +
       '<ul class="rows sm rv">' + sv.teams.map(function (t, i) {
         var url = t.url || sv.formUrl;
-        var meta = [t.when, t.commitment, "Lead: " + t.lead].concat(t.dbs ? ["DBS check needed"] : []).join(" · ");
+        var meta = [t.when, t.commitment, t.lead && "Lead: " + t.lead, t.dbs && "DBS check needed"].filter(Boolean).join(" · ");
         return '<li id="team-' + esc(t.id) + '">' + a(url, '<span class="n">' + pad(i + 1) + '</span><span class="t">' + esc(t.name) +
           '<span class="d">' + esc(t.text) + "<br>" + esc(meta) + '</span></span><span class="arrow" aria-hidden="true">' + arrow(url) + "</span>", "row") + "</li>";
       }).join("") + "</ul>" +
@@ -460,6 +554,9 @@
       '<div class="cells c2 tight rv">' + bk.options.map(optionCell).join("") + "</div>" +
       '<div class="sub" id="faqs"><h3 class="sub-t">' + esc(bk.faqTitle) + "</h3>" + faqAccs(bk.faqs) + "</div>" +
       "</div></section>" +
+
+      // Media
+      '<section class="sec paper" id="media"><div class="wrap">' + secHead("media") + pillsHTML(PG.media.links) + "</div></section>" +
 
       // Safeguarding
       '<section class="sec dark" id="safeguarding"><div class="wrap">' + secHead("safeguarding") + alertHTML() +
@@ -481,17 +578,23 @@
       idx.push({ type: type, title: title, text: text || "", url: url, t: norm(title), all: norm(title + " " + (text || "") + " " + k) });
     }
     ORDER.forEach(function (k) { add("Page", PG[k].nav, PG[k].tile, k + ".html", PG[k].keywords); });
-    (P.quickActions || []).forEach(function (q) { add("Quick link", q.label, q.desc, q.url, q.keywords); });
+    // Boxes that just open a page (like Media) are left out: the page itself is already listed
+    (H.cards || []).filter(function (c) { return !/^[\w-]+\.html$/.test(c.url); }).concat(P.quickActions || [])
+      .forEach(function (q) { add("Quick link", q.label, q.desc, q.url, q.keywords); });
+    if (P.calendar && P.calendar.url) add("Calendar", "Church calendar", "What's on, from ChurchSuite", ONE ? P.calendar.url : "index.html#calendar", ["events", "dates", "diary", "whats on", "churchsuite"]);
     var d = PG.directory, pr = PG.prayer, sv = PG.serve, bk = PG.book, sg = PG.safeguarding;
-    d.people.forEach(function (p) { add("Person", p.name + ", " + p.role, p.about, "directory.html#person-" + slug(p.name), [p.team]); });
+    d.groups.forEach(function (g) {
+      add("Directory", g.name, "See who's in this team", "directory.html#group-" + g.id, ["team", "people"]);
+      (g.people || []).forEach(function (p) { add("Person", p.name, [p.role, g.name].filter(Boolean).join(" · "), "directory.html#group-" + g.id); });
+    });
+    PG.media.links.forEach(function (x) { add("Media", x.title, x.text, x.url, ["media"]); });
     d.ask.items.forEach(function (x) { add("Who to ask", x.question, x.who, x.url || "directory.html#ask"); });
     add("Prayer", "Join Rise & Shine", pr.meeting.details.map(function (x) { return x.text; }).join(" · "), "prayer.html#meeting", ["zoom", "call", "meeting"]);
     add("Prayer", pr.folder.title, pr.folder.text, pr.folder.url || "prayer.html#folder", ["drive", "google", "folder"]);
-    add("Prayer", pr.request.title, pr.request.text, "prayer.html#request", ["prayer request"]);
     pr.notes.forEach(function (n) { add("Prayer notes", n.title, dateParts(n.date).full + " · " + n.summary, n.url || "prayer.html#notes"); });
     PG.guides.items.forEach(function (x) { add("Guide", x.title, x.summary, "guides.html#" + x.id, [x.category, x.owner].concat(x.steps || [])); });
     sv.teams.forEach(function (t) { add("Serve team", t.name, t.text, "serve.html#team-" + t.id, [t.lead, t.when, t.dbs ? "dbs check" : ""]); });
-    bk.options.forEach(function (o) { add("Book a 1:1", o.title, o.with + " · " + o.length, "book.html#" + o.id, [o.text, o.where]); });
+    bk.options.forEach(function (o) { add("Book a 1:1", o.title, [o.with, o.length, o.where].filter(Boolean).join(" · "), "book.html#" + o.id, [o.text, o.where]); });
     bk.faqs.forEach(function (f) { add("Question", f.q, f.a, "book.html#faqs"); });
     sg.actions.forEach(function (x) { add("Safeguarding", x.label, x.text, "safeguarding.html#" + x.id, ["safeguarding"]); });
     add("Safeguarding", sg.dbs.title, sg.dbs.text, "safeguarding.html#dbs", ["dbs check disclosure barring"].concat(sg.dbs.items));
@@ -628,7 +731,7 @@
     while (n && n !== MAIN) { if (n.classList && n.classList.contains("rv")) n.classList.add("in"); n = n.parentElement; }
     el.querySelectorAll && el.querySelectorAll(".rv").forEach(function (x) { x.classList.add("in"); });
     el.scrollIntoView({ behavior: smooth && !reduced ? "smooth" : "auto", block: "start" });
-    if (el !== MAIN && !/^(directory|prayer|guides|serve|book|safeguarding)$/.test(el.id)) {
+    if (el !== MAIN && !/^(directory|prayer|guides|serve|book|media|safeguarding)$/.test(el.id)) {
       el.classList.remove("flash");
       void el.offsetWidth;
       el.classList.add("flash");
@@ -715,7 +818,7 @@
   /* ---------------- Start ---------------- */
   var RENDER = {
     home: renderHome, directory: renderDirectory, prayer: renderPrayer, guides: renderGuides,
-    serve: renderServe, book: renderBook, safeguarding: renderSafeguarding, "one-page": renderOnePage
+    serve: renderServe, book: renderBook, media: renderMedia, safeguarding: renderSafeguarding, "one-page": renderOnePage
   };
 
   function init() {
@@ -756,6 +859,7 @@
     mb.addEventListener("click", function () { toggleMenu(mb.getAttribute("aria-expanded") !== "true"); });
     window.addEventListener("resize", function () { if (window.innerWidth >= 1060) closeMenu(); });
 
+    setupThisWeek();
     setupLinks();
     setupFilters();
     setupReveal();
