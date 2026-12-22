@@ -206,8 +206,8 @@
   function cardsHTML(cards) {
     if (!cards || !cards.length) return "";
     return '<section class="card-sec" aria-label="Shortcuts"><div class="wrap"><div class="cells two">' + cards.map(function (c, i) {
-      return a(c.url, '<span class="num">' + sq(c.color) + pad(i + 1) + "</span><h3>" + esc(c.label) + "</h3>" +
-        '<span class="go">Open ' + arrow(c.url) + "</span>", "cell");
+      return a(c.url, '<span class="num">' + sq(c.color) + pad(i + 1) + "</span><h3><u>" + esc(c.label) +
+        '</u>&nbsp;<span class="arrow" aria-hidden="true">' + arrow(c.url) + "</span></h3>", "cell");
     }).join("") + "</div></div></section>";
   }
 
