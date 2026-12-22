@@ -75,7 +75,9 @@
     var l = link(url);
     return '<a href="' + esc(l.href) + '"' + (cls ? ' class="' + cls + '"' : "") + l.attrs + (extra || "") + ">" + inner + "</a>";
   }
-  function arrow(url) { return isExternal(url || "") ? "↗" : "→"; }
+  // \uFE0E asks phones to draw the arrow as plain text, not as a blue emoji
+  var OUT = "\u2197\uFE0E";
+  function arrow(url) { return isExternal(url || "") ? OUT : "→"; }
   function pageUrl(key) { return ONE ? "#" + key : key + ".html"; }
   function sq(color) { return color ? '<i class="sq ' + esc(color) + '" aria-hidden="true"></i>' : ""; }
 
@@ -206,8 +208,8 @@
   function cardsHTML(cards) {
     if (!cards || !cards.length) return "";
     return '<section class="card-sec" aria-label="Shortcuts"><div class="wrap"><div class="cells two">' + cards.map(function (c, i) {
-      return a(c.url, '<span class="num">' + sq(c.color) + pad(i + 1) + "</span><h3><u>" + esc(c.label) +
-        '</u>&nbsp;<span class="arrow" aria-hidden="true">' + arrow(c.url) + "</span></h3>", "cell");
+      return a(c.url, '<span class="num">' + sq(c.color) + pad(i + 1) + "</span><h3>" + esc(c.label) + "</h3>" + (c.desc ? "<p>" + esc(c.desc) + "</p>" : "") +
+        '<span class="go">Open ' + arrow(c.url) + "</span>", "cell");
     }).join("") + "</div></div></section>";
   }
 
@@ -358,11 +360,11 @@
   function footerHTML() {
     var pages = ORDER.map(function (k) { return '<li><a href="' + pageUrl(k) + '">' + esc(PG[k].nav) + "</a></li>"; }).join("");
     var quick = (H.cards || []).concat(P.quickActions || []).map(function (q) { return "<li>" + a(q.url, esc(q.label)) + "</li>"; }).join("");
-    var socials = (P.socials || []).map(function (s) { return "<li>" + a(s.url, esc(s.name) + " ↗") + "</li>"; }).join("");
+    var socials = (P.socials || []).map(function (s) { return "<li>" + a(s.url, esc(s.name) + " " + OUT) + "</li>"; }).join("");
     return '<footer class="foot" id="site-footer"><div class="wrap">' +
       '<p class="foot-word" aria-hidden="true">' + esc(S.name) + ".</p>" +
       '<div class="foot-grid">' +
-      "<div><p>" + esc(S.about) + "</p>" + (S.sunday ? "<p>" + a(S.sunday.url, esc(S.sunday.text) + " ↗", "sunday") + "</p>" : "") + "</div>" +
+      "<div><p>" + esc(S.about) + "</p>" + (S.sunday ? "<p>" + a(S.sunday.url, esc(S.sunday.text) + " " + OUT, "sunday") + "</p>" : "") + "</div>" +
       "<div><h4>The portal</h4><ul>" + (ONE ? "" : '<li><a href="index.html">Home</a></li>') + pages + "</ul></div>" +
       "<div><h4>Quick links</h4><ul>" + quick + "</ul></div>" +
       "<div><h4>Follow</h4><ul>" + socials + "</ul></div></div>" +

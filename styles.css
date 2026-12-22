@@ -208,19 +208,14 @@ kbd {
 .hero.home .lead { text-wrap: balance; margin-bottom: 0; }
 @media (max-width: 480px) { .hero.home .eyebrow { font-size: 11px; letter-spacing: .1em; } }
 /* The four boxes, in their own section under the home page heading: always two across */
-.card-sec { background: var(--mist); padding: clamp(20px, 3.2vw, 40px) 0; }
+.card-sec { background: var(--mist); padding: clamp(32px, 4.4vw, 56px) 0; }
 .cells.two { grid-template-columns: 1fr 1fr; }
-.cells.two .cell { padding: 24px; min-height: 0; gap: 10px; }
-.cells.two h3 { font-size: clamp(17px, 2.1vw, 24px); }
-.cells.two h3 { line-height: 1.25; }
-.cells.two u { text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.cells.two .cell:hover u { text-decoration-color: var(--energy); }
-.cells.two .arrow { display: inline-block; font-weight: 400; transition: transform .2s; }
-.cells.two .cell:hover .arrow { transform: translateX(4px); }
 .card-sec .cell { background: var(--paper); }
 .card-sec a.cell:hover { background: var(--grad-soft); }
 @media (max-width: 560px) {
-  .cells.two .cell { padding: 18px 14px; gap: 8px; }
+  .cells.two .cell { padding: 20px 16px; min-height: 0; gap: 10px; }
+  .cells.two h3 { font-size: 20px; }
+  .cells.two p { font-size: 14px; line-height: 1.45; }
 }
 .hero.teal, .hero.green { background: linear-gradient(145deg, #F3F8FE 0%, var(--mist) 40%, var(--teal) 100%); }
 .hero.energy, .hero.pink { background: linear-gradient(145deg, #FBF4FD 0%, var(--lilac) 42%, var(--energy) 100%); }
