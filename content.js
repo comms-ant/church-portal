@@ -72,8 +72,8 @@ window.PORTAL = {
   // ChurchSuite calendar below (Monday to Sunday). You only edit the wording here.
   thisWeek: {
     label: "This week",
-    emptyTitle: "Nothing on just yet.",
-    emptyText: "Enjoy a quieter week!",
+    emptyTitle: "Nothing on this week, just yet.",
+    emptyText: "",                      // optional extra line after it
     nextLabel: "Next up",               // sits above the next event in the calendar
     errorText: "See what's coming up in the calendar.",   // if ChurchSuite can't be reached
   },
@@ -137,14 +137,11 @@ window.PORTAL = {
       intro: "Find the right person for the right thing: our teams, and who to ask about what.",
       tile: "Our teams, and who to contact for what.",
       keywords: ["contacts", "people", "leaders", "staff", "team", "email", "who"],
-      privacy: {
-        title: "Kept simple on purpose",
-        text: "We only list first names and church email addresses. Personal phone numbers stay off the portal.",
-      },
       groupsEyebrow: "Our teams",
       groupsTitle: "Find your people.",
       emptyGroup: "Names coming soon.",   // shown until a team has people in it
-      // The teams from the ChurchSuite "Join A NEW THING!" form.
+      // The teams from the ChurchSuite "Join A NEW THING!" form, plus A New Kidz and Evangelism.
+      // This page is public: first names and church emails only, no personal phone numbers.
       // To add someone, put a line like this between that team's [ and ] brackets:
       //   { name: "Sam", role: "Team lead", email: "" },
       // role and email are optional. Someone in two teams can be listed in both.
@@ -172,6 +169,10 @@ window.PORTAL = {
         { id: "ss-lead", color: "teal", name: "SS Lead Team", people: [
         ] },
         { id: "worship", color: "energy", name: "Worship Team / A NEW Sound Team", people: [
+        ] },
+        { id: "a-new-kidz", color: "atlantic", name: "A New Kidz", keywords: ["kids", "children", "sunday school"], people: [
+        ] },
+        { id: "evangelism", color: "teal", name: "Evangelism Team", keywords: ["outreach", "evangelise"], people: [
         ] },
       ],
       ask: {
@@ -344,7 +345,7 @@ window.PORTAL = {
         { id: "social-media", color: "atlantic", name: "Social Media", text: "Looking after our social media.", dbs: false, url: "" },
         { id: "a-new-sound", color: "energy", name: "A NEW Sound", text: "For all singers and instrumentalists.", dbs: false, url: "" },
         { id: "photography", color: "teal", name: "Photography", text: "Photographing the Sunday Sessions and projects.", dbs: false, url: "" },
-        { id: "a-new-kids", color: "energy", name: "A NEW Kids", text: "Teachers and facilitators for our Sunday school.", dbs: true, url: "" },
+        { id: "a-new-kidz", color: "energy", name: "A New Kidz", text: "Teachers and facilitators for our Sunday school.", keywords: ["kids", "children"], dbs: true, url: "" },
       ],
       notSure: { title: "Not sure where you fit?", text: "Book a 1:1 and we'll help you find the right team.", button: "Book a 1:1", url: "https://calendly.com/anewthingldn" },
     },

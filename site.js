@@ -160,7 +160,7 @@
 
     if (!week.length) {
       var next = upcoming[0];
-      return '<p class="week-msg"><b>' + esc(w.emptyTitle) + "</b> " + esc(w.emptyText) + "</p>" +
+      return '<p class="week-msg"><b>' + esc(w.emptyTitle) + "</b>" + (w.emptyText ? " " + esc(w.emptyText) : "") + "</p>" +
         (next ? '<p class="eyebrow week-next">' + esc(w.nextLabel) + "</p>" + eventCard(next) : "");
     }
     return week.slice(0, MAX).map(eventCard).join("") + (week.length > MAX
@@ -424,8 +424,7 @@
     var d = PG.directory;
     MAIN.innerHTML = pageHero("directory") +
       '<section class="sec" id="groups"><div class="wrap">' + headHTML(d.groupsEyebrow, d.groupsTitle) +
-      '<div class="note rv"><b>' + esc(d.privacy.title) + "</b><p>" + esc(d.privacy.text) + "</p></div>" +
-      '<div class="cells c3 tight rv">' + d.groups.map(groupCell).join("") + "</div></div></section>" +
+      '<div class="cells c3 fill tight rv">' + d.groups.map(groupCell).join("") + "</div></div></section>" +
       '<section class="sec paper" id="ask"><div class="wrap">' + headHTML(d.ask.eyebrow, d.ask.title, d.ask.intro) +
       askRows(d.ask.items) + "</div></section>" + morePages("directory");
   }
@@ -519,7 +518,6 @@
       // Directory
       '<section class="sec paper" id="directory"><div class="wrap">' + secHead("directory") +
       '<div class="cells c3 tight rv">' + d.groups.map(groupCell).join("") + "</div>" +
-      '<p class="small muted mt">' + esc(d.privacy.text) + "</p>" +
       '<div class="sub" id="ask"><h3 class="sub-t">' + esc(d.ask.title) + "</h3>" + askRows(d.ask.items) + "</div>" +
       "</div></section>" +
 
@@ -587,7 +585,7 @@
     if (P.calendar && P.calendar.url) add("Calendar", "Church calendar", "What's on, from ChurchSuite", ONE ? P.calendar.url : "index.html#calendar", ["events", "dates", "diary", "whats on", "churchsuite"]);
     var d = PG.directory, pr = PG.prayer, sv = PG.serve, bk = PG.book, sg = PG.safeguarding;
     d.groups.forEach(function (g) {
-      add("Directory", g.name, "See who's in this team", "directory.html#group-" + g.id, ["team", "people"]);
+      add("Directory", g.name, "See who's in this team", "directory.html#group-" + g.id, ["team", "people"].concat(g.keywords || []));
       (g.people || []).forEach(function (p) { add("Person", p.name, [p.role, g.name].filter(Boolean).join(" · "), "directory.html#group-" + g.id); });
     });
     PG.media.links.forEach(function (x) { add("Media", x.title, x.text, x.url, ["media"]); });
@@ -596,7 +594,7 @@
     add("Prayer", pr.folder.title, pr.folder.text, pr.folder.url || "prayer.html#folder", ["drive", "google", "folder"]);
     pr.notes.forEach(function (n) { add("Prayer notes", n.title, dateParts(n.date).full + " · " + n.summary, n.url || "prayer.html#notes"); });
     PG.guides.items.forEach(function (x) { add("Guide", x.title, x.summary, "guides.html#" + x.id, [x.category, x.owner].concat(x.steps || [])); });
-    sv.teams.forEach(function (t) { add("Serve team", t.name, t.text, "serve.html#team-" + t.id, [t.lead, t.when, t.dbs ? "dbs check" : ""]); });
+    sv.teams.forEach(function (t) { add("Serve team", t.name, t.text, "serve.html#team-" + t.id, [t.lead, t.when, t.dbs ? "dbs check" : ""].concat(t.keywords || [])); });
     bk.options.forEach(function (o) { add("Book a 1:1", o.title, [o.with, o.length, o.where].filter(Boolean).join(" · "), "book.html#" + o.id, [o.text, o.where]); });
     bk.faqs.forEach(function (f) { add("Question", f.q, f.a, "book.html#faqs"); });
     sg.actions.forEach(function (x) { add("Safeguarding", x.label, x.text, "safeguarding.html#" + x.id, ["safeguarding"]); });

@@ -367,6 +367,7 @@ a.cell:hover { background: var(--grad-soft); }
   .c3.fill > :last-child:nth-child(3n+2) { grid-column: span 2; }
   .c3.fill > :last-child:nth-child(3n+1) { grid-column: span 3; }
 }
+@media (min-width: 720px) and (max-width: 999px) { .c3.fill > :last-child:nth-child(odd) { grid-column: span 2; } }
 .dark .cells { border-color: var(--line-dark); }
 .dark .cell { background: transparent; color: #fff; border-color: var(--line-dark); }
 .dark a.cell:hover { color: var(--ink); }
